@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: clinicflow
+      POSTGRES_USER: ${DB_USERNAME:-clinicflow}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-clinicflow-dev-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - clinicflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d clinicflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/clinicflow
+      DB_USERNAME: ${DB_USERNAME:-clinicflow}
+      DB_PASSWORD: ${DB_PASSWORD:-clinicflow-dev-password}
+      # Dev-only default; set a real JWT_SECRET in .env for anything shared.
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-0123456789}
+      FLYWAY_LOCATIONS: ${FLYWAY_LOCATIONS:-classpath:db/migration,classpath:db/seed}
+    ports:
+      - "8080:8080"
+
+volumes:
+  clinicflow-db:
