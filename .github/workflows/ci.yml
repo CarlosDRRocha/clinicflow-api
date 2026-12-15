@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+      # GitHub-hosted runners have Docker, so the Testcontainers ITs
+      # (real PostgreSQL + Flyway) run here, not just the H2/unit suite.
+      - name: Build and test
+        run: bash ./mvnw -B verify
