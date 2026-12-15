@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: clinicflow-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/clinicflow}
+    username: ${DB_USERNAME:clinicflow}
+    # Dev-only default so `docker compose up` works out of the box.
+    # Always override DB_PASSWORD (and JWT_SECRET) outside local development.
+    password: ${DB_PASSWORD:clinicflow-dev-password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    # db/seed contains synthetic demo data only. In a real deployment set
+    # FLYWAY_LOCATIONS=classpath:db/migration to skip the seed entirely.
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/seed}
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+
+app:
+  jwt:
+    # Dev-only default (>= 32 chars for HS256). Override JWT_SECRET in any
+    # shared/production environment; never commit a real secret.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789}
+    expiration: ${JWT_EXPIRATION:PT1H}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-}] [tenant=%X{tenantId:-}] %logger{36} - %msg%n"
