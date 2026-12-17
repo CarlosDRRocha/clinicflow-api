@@ -1,5 +1,7 @@
 # ClinicFlow API
 
+[![CI](https://github.com/CarlosDRRocha/clinicflow-api/actions/workflows/ci.yml/badge.svg)](https://github.com/CarlosDRRocha/clinicflow-api/actions/workflows/ci.yml)
+
 A multi-tenant appointment scheduling API for clinics, built with
 **Java 21 + Spring Boot 3**. Each clinic (tenant) manages its own
 professionals, patients, and appointments, with strict tenant isolation and
